@@ -26,6 +26,7 @@ python3 -m http.server 8765 --directory /home/admin/ai/ai-foundations-lab
 - `relations.html`：关系、数据与学习（4 项）
 - `reliability.html`：协作与可靠性（5 项）
 - `quiz.html`：覆盖 27 项能力的随机学习测验，每轮无重复抽取 8 题
+- `docs/hero.webp`：README 首页首屏预览，`1280×800` WebP，约 34 KB；更新画面时应继续控制在 200 KB 以内
 
 合计 27 项，8 个静态页面。
 
