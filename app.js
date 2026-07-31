@@ -68,6 +68,36 @@ const chapters = [
   }
 ];
 
+const topicUses = {
+  rules:'把明确的政策和业务逻辑，变成系统可自动执行、可解释的判断。',
+  score:'把多个不同因素合成一个分数，让候选对象能够被统一比较。',
+  sort:'按价值或优先级排列候选，并选出最值得先处理的少数结果。',
+  route:'根据任务特征，把请求分配给最合适的模型、工具或服务。',
+  fsm:'根据当前状态和发生的事件，决定下一步允许做什么。',
+  match:'衡量对象之间有多相似，并找出最接近的那个。',
+  cluster:'在没有类别标签时，发现数据中自然存在的群体和结构。',
+  extract:'把非结构化文本中的关键信息，转换成可直接使用的字段。',
+  parser:'按照语法识别输入的层级结构，让机器知道各部分怎样组合。',
+  path:'在大量可能答案中，系统地找到一条可行或代价最小的解。',
+  constraint:'找到一个同时满足全部硬性限制的可执行方案。',
+  optimize:'在所有可行方案中，选出目标函数最优的那个。',
+  dp:'保存并复用重复子问题的结果，避免反复计算同一件事。',
+  schedule:'把有限的时间和资源分配给任务，决定谁先做、何时做、在哪做。',
+  bayes:'用新证据持续更新对未知情况的判断概率。',
+  calibrate:'让模型报告的置信度，与它真实答对的频率相一致。',
+  anomaly:'识别明显偏离正常模式的对象，尽早发现未知风险或故障。',
+  bandit:'在持续做选择的同时学习收益，平衡尝试未知选项和使用当前最佳选项。',
+  graph:'利用对象之间的连接关系，计算依赖顺序、传播路径和关键节点。',
+  causal:'判断采取某个行动，是否真的会导致结果发生改变。',
+  dedupe:'识别相同或近似相同的内容，避免重复存储、处理和展示。',
+  sample:'用有代表性的一小部分数据，可靠地估计整体情况。',
+  vote:'合并多个独立判断，用群体结果降低单个模型偶然犯错的影响。',
+  validate:'在数据或结果进入下一步前，确保所有必须成立的条件都成立。',
+  threshold:'把连续的分数或置信度，转换成执行、复核或拒绝等明确动作。',
+  arbitrate:'当多个来源互相冲突时，按照权威和规则确定唯一最终结果。',
+  fallback:'主要能力失败时切换到更简单的方案，保住系统最基本的可用性。'
+};
+
 const demoLabels = {
   rules:'点击“检查”运行规则', route:'把问题送到正确专家', fsm:'用事件驱动状态转换', match:'寻找最相似的词', extract:'点亮句中的关键字段', parser:'从文字搭出结构', optimize:'调节目标权重', dp:'逐步复用最佳结果', schedule:'安排任务队列', bayes:'用新证据更新后验', calibrate:'比较承诺与真实命中率', bandit:'探索与利用中持续学习', graph:'按依赖关系拓扑排序', causal:'区分相关、混杂与因果', dedupe:'清理重复卡片', sample:'抽出代表样本', validate:'检查通行证', threshold:'用阈值选择系统动作', arbitrate:'按权威规则解决冲突', fallback:'故障时逐级减少功能'
 };
@@ -149,7 +179,7 @@ function renderChapter(slug){
   if(!c){ renderHome(); return; }
   document.documentElement.style.setProperty('--accent',c.accent);
   const cards=c.topics.map((t,i)=>`<article class="topic-card" style="--accent:${c.accent}">
-    <div class="topic-copy"><span class="topic-number">BLOCK ${String(i+1).padStart(2,'0')}</span><h2>${t.cn}</h2><div class="topic-en">${t.en}</div><div class="topic-metaphor">💡 ${t.metaphor}</div><p class="topic-desc">${t.desc}</p><div class="tag-row">${t.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>
+    <div class="topic-copy"><span class="topic-number">BLOCK ${String(i+1).padStart(2,'0')}</span><h2>${t.cn}</h2><div class="topic-en">${t.en}</div><div class="topic-use"><span>核心用途</span><strong>${topicUses[t.demo]}</strong></div><div class="topic-metaphor">💡 ${t.metaphor}</div><p class="topic-desc">${t.desc}</p><div class="tag-row">${t.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>
     <div class="demo" data-demo="${t.demo}"><span class="demo-title">INTERACTIVE LAB · ${demoLabels[t.demo]||'点击启动实验'}</span><div class="demo-stage"></div><div class="demo-controls"></div><div class="demo-result"></div></div></article>`).join('');
   const prev=chapters[ci-1], next=chapters[ci+1];
   const finalLink=next?`<a class="pager-link" href="${next.slug}.html"><small>下一实验舱 →</small><strong>${next.title}</strong></a>`:`<a class="pager-link quiz-pager" href="quiz.html"><small>完成探索 →</small><strong>开始随机测验</strong></a>`;

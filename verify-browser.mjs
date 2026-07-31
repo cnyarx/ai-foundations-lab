@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 
-const base = 'http://127.0.0.1:8876/';
-const cdpPort = 9337;
+const base = process.env.SITE_BASE_URL || 'http://127.0.0.1:8876/';
+const cdpPort = Number(process.env.CDP_PORT || 9337);
 const outputDir = '/home/admin/ai/ai-foundations-lab';
 
 class CDP {
@@ -160,11 +160,18 @@ async function run() {
       const state = await evaluate(cdp, `({
         title: document.title,
         cards: document.querySelectorAll('.topic-card').length,
+        uses: [...document.querySelectorAll('.topic-card')].map(card => ({
+          topic: card.querySelector('h2')?.textContent,
+          label: card.querySelector('.topic-use span')?.textContent,
+          text: card.querySelector('.topic-use strong')?.textContent
+        })),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         textLength: document.body.innerText.length
       })`);
       assert(state.overflow <= 1, `${page} desktop horizontal overflow: ${state.overflow}`);
       assert(state.textLength > 300, `${page} rendered too little content`);
+      assert(state.uses.length === state.cards, `${page} core-use count does not match topic cards`);
+      assert(state.uses.every(use => use.label === '核心用途' && use.text?.length >= 10), `${page} contains a missing or invalid core-use statement`);
       report.desktop[page] = state;
     }
 
@@ -194,6 +201,8 @@ async function run() {
     report.screenshots.push('verify-search-graph-result.png');
 
     await navigate(cdp, 'decision.html');
+    const fsmUse = await evaluate(cdp, `document.querySelector('.demo[data-demo="fsm"]').closest('.topic-card').querySelector('.topic-use strong').textContent`);
+    assert(fsmUse === '根据当前状态和发生的事件，决定下一步允许做什么。', `Unexpected FSM core use: ${fsmUse}`);
     await click(cdp, 'fsm', 'fsm-push');
     let fsm = await evaluate(cdp, `({state: document.querySelector('.fsm-lab').dataset.state, log: document.querySelector('.fsm-event-log').textContent})`);
     assert(fsm.state === 'locked' && fsm.log.includes('非法事件'), 'FSM did not reject push while locked');

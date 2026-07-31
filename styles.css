@@ -315,7 +315,11 @@ button { font: inherit; }
 .topic-number { color: var(--accent); font: 800 12px/1 monospace; letter-spacing: .15em; }
 .topic-copy h2 { margin: 18px 0 4px; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.04em; }
 .topic-en { color: var(--accent); font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-.topic-metaphor { margin: 25px 0 16px; padding: 16px 18px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: rgba(255,255,255,.045); font-size: 17px; line-height: 1.65; }
+.topic-use { position: relative; margin: 22px 0 18px; padding: 16px 18px 16px 62px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--accent), transparent 45%); border-radius: 15px; background: linear-gradient(110deg, color-mix(in srgb, var(--accent), transparent 86%), rgba(255,255,255,.035)); box-shadow: inset 0 0 24px color-mix(in srgb, var(--accent), transparent 92%), 0 0 20px color-mix(in srgb, var(--accent), transparent 90%); }
+.topic-use::before { content: "→"; position: absolute; left: 17px; top: 50%; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: #06101a; background: var(--accent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent), transparent 35%); font-size: 20px; font-weight: 950; transform: translateY(-50%); }
+.topic-use span { display: block; margin-bottom: 6px; color: var(--accent); font: 850 10px/1 monospace; letter-spacing: .15em; }
+.topic-use strong { display: block; font-size: 16px; line-height: 1.55; }
+.topic-metaphor { margin: 18px 0 16px; padding: 16px 18px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: rgba(255,255,255,.045); font-size: 17px; line-height: 1.65; }
 .topic-desc { color: var(--muted); line-height: 1.8; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .tag { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: #c5d4ea; font-size: 12px; background: rgba(255,255,255,.03); }
