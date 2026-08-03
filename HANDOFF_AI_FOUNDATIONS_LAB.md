@@ -2,11 +2,13 @@
 
 ## 项目目标
 
-面向初中生的 AI 基础算法互动科普站。使用生活化比喻、中英文术语、动画和小实验解释 27 项现代 AI 应用开发中的基础能力。
+面向小朋友的 AI 基础算法互动科普站。使用生活化比喻、中英文术语、动画和小实验解释 27 项现代 AI 应用开发中的基础能力。
 
 ## 目录与运行
 
 项目目录：`/home/admin/ai/ai-foundations-lab/`
+
+线上 Demo：`http://ai.videok.uk/`
 
 无需安装依赖或构建。可直接打开 `index.html`，推荐使用本地静态服务器：
 
@@ -33,7 +35,9 @@ python3 -m http.server 8765 --directory /home/admin/ai/ai-foundations-lab
 ## 实现结构
 
 - `styles.css`：统一视觉、响应式布局、动画和演示组件样式
-- `app.js`：章节数据、27 条核心用途、页面渲染、27 项互动演示、粒子背景和全局交互
+- `app.js`：章节数据、27 条核心用途、27 条语音讲解稿、页面渲染、27 项互动演示、语音播放器、粒子背景和全局交互
+- `assets/audio/`：与 27 个 `demo` ID 一一对应的本地 MP3 语音资产
+- `scripts/generate_narrations.py`：读取 `app.js` 的 `topicNarrations`，调用微软 Edge TTS 重新生成全部语音
 - 各 HTML 文件：独立入口，通过 `body[data-page]` 决定渲染章节
 
 ## 设计原则
@@ -45,6 +49,22 @@ python3 -m http.server 8765 --directory /home/admin/ai/ai-foundations-lab
 - 不依赖外部 CDN、字体、图片或第三方脚本
 - 桌面与移动端自适应
 - 支持 `prefers-reduced-motion`
+- 每项知识点提供简短、口语化的本地语音讲解，不在浏览器中调用在线 TTS 或暴露凭据
+- 浏览器首次有声播放必须由用户点击授权；之后才允许随滚动自动切换，且同一时间只播放一个知识点
+
+## 语音讲解说明
+
+- 讲解稿集中维护在 `app.js` 的 `topicNarrations`，键名必须与知识点 `demo` ID 一致。
+- 音频路径固定为 `assets/audio/<demo>.mp3`，27 个文件应完整覆盖全部知识点。
+- 当前使用微软 `zh-CN-XiaoxiaoNeural`，语速 `+4%`，音量 `+0%`。重新生成命令：
+
+```bash
+python3 scripts/generate_narrations.py
+```
+
+- 生成阶段需要 `edge-tts` 和网络；运行网站时只读取静态 MP3，无外部依赖。
+- 章节顶部“开启自动讲解”按钮负责取得浏览器有声播放授权。自动讲解默认关闭、仅在当前页生效；知识卡进入主要可视区域时切换播放，关闭后立即暂停。
+- 每张知识卡保留独立播放/暂停按钮、播放进度和可访问状态文本。手动播放另一项时必须暂停上一项。
 
 ## 重点实验说明
 
@@ -77,11 +97,11 @@ python3 -m http.server 8765 --directory /home/admin/ai/ai-foundations-lab
   metaphor: '生活比喻',
   desc: '原理解释',
   tags: ['场景一', '场景二'],
-  demo: '演示类型'
+  demo: '演示类型，同时也是语音文件 ID'
 }
 ```
 
-每个 `demo` 必须在 `topicUses` 中有且仅有一条核心用途文案。用途文案应回答“这个算法在系统中最关键地解决什么问题”，不要罗列多个场景，也不要重复 `desc` 的算法定义。
+每个 `demo` 必须在 `topicUses` 和 `topicNarrations` 中各有且仅有一条对应文案，并存在 `assets/audio/<demo>.mp3`。用途文案应回答“这个算法在系统中最关键地解决什么问题”，不要罗列多个场景，也不要重复 `desc` 的算法定义。语音讲解应口语化、简短，重点说明功能特点和最典型的判断方式。
 
 新演示类型需在 `setupDemo()` 中声明界面，并在 `runDemo()` 或 `simpleRun()` 中实现交互。
 
@@ -90,7 +110,11 @@ python3 -m http.server 8765 --directory /home/admin/ai/ai-foundations-lab
 - JavaScript 语法：`node --check app.js`
 - 知识点计数应为 27，章节数量应为 `5/4/5/4/4/5`
 - `topicUses` 应恰好覆盖全部 27 个 `demo`，无遗漏、无多余项、无重复文案
+- `topicNarrations` 和 `assets/audio/*.mp3` 应恰好覆盖全部 27 个 `demo`；所有 MP3 非空且可通过静态服务器返回
 - 每张知识卡应恰好渲染一个醒目的“核心用途”模块
+- 每张知识卡应有一个语音播放控件；播放第二项时第一项必须暂停
+- 自动讲解默认关闭；用户点击开启后才可随滚动切换，关闭后当前语音立即暂停
+- 语音专项回归：先启动静态服务器，再运行 `SITE_BASE_URL=http://127.0.0.1:8765/ node verify-narration.cjs`
 - Chrome 逐页打开首页、6 个章节页和测验页，共 8 个页面
 - 搜索实验点击前不得出现路线求和或最短答案，点击后应逐条显示 `2+2=4`、`3+4=7`、`1+5=6`
 - 测验题库 ID 应与 27 个知识点 ID 完全一致；每轮应抽取 8 个不重复题目

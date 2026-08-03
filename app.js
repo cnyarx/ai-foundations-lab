@@ -98,6 +98,36 @@ const topicUses = {
   fallback:'主要能力失败时切换到更简单的方案，保住系统最基本的可用性。'
 };
 
+const topicNarrations = {
+  rules:'规则系统就像一份写给机器看的办事规则。条件满足时执行什么动作，都提前写清楚。它最大的特点是稳定、透明，特别适合权限、风控这类必须说得清原因的判断。',
+  score:'打分模型会把速度、安全、成本这些不同因素，按照重要程度换算到同一个分数里。这样系统就能统一比较多个候选，但权重怎么设，会直接影响最后的选择。',
+  sort:'排序解决的是先看谁、先处理谁的问题。系统先给候选排出优先级，再用 Top K 只留下最值得关注的少数结果。搜索结果和推荐列表都离不开它。',
+  route:'路由像一个聪明的导诊台。它先判断任务是什么，再把请求交给最合适的模型、工具或服务。好的路由还会同时考虑准确率、成本和当前负载。',
+  fsm:'状态机用当前状态和发生的事件，决定下一步允许做什么。比如闸机锁定时，投币可以解锁；同样是推门，在不同状态下会得到不同结果。',
+  match:'相似度把两个对象有多像变成一个数字，匹配再从候选中找出最接近的那个。它不要求内容完全一样，所以能识别同义表达和近似对象。',
+  cluster:'聚类是在没有现成标签时，让相似的数据自己形成群组。它适合探索未知结构，比如发现自然形成的用户群体，但每一群代表什么，还需要进一步解释。',
+  extract:'实体抽取会从一段自然语言里圈出时间、地点、人物等关键片段，再把它们变成机器能直接使用的字段。它是把自由文本接入业务流程的重要一步。',
+  parser:'解析器按照语法，把一串文字或符号还原成有层级的结构。这个结构告诉机器各部分怎样组合，所以代码、公式和指令才能被正确理解和执行。',
+  path:'搜索算法会在许多可能路线中有策略地探索，而不是盲目尝试。不同搜索方法决定先看哪里；遇到带权路线时，还要比较整条路径的总代价。',
+  constraint:'约束满足先列出所有必须遵守的硬条件，再寻找一个同时满足它们的方案。只要违反一条硬约束，方案就不可用，哪怕其他方面看起来很好。',
+  optimize:'优化算法不满足于找到一个能用的答案，而要在可行方案中找到目标最好的那个。目标函数定义什么叫好，所以权重变化时，最优方案也可能改变。',
+  dp:'动态规划把大问题拆成重复的小问题，并保存已经算出的结果。后面再次需要时直接复用，避免反复计算，最后再把小结果组合成整体答案。',
+  schedule:'调度算法决定任务什么时候执行、在哪台机器执行，以及谁先谁后。它要在速度、公平、优先级和资源利用率之间做平衡。',
+  bayes:'贝叶斯推断从一个原来的判断出发，每得到一条新证据，就重新更新各种可能性的概率。它特别适合证据不断到来的不确定场景。',
+  calibrate:'置信度校准检查模型说的把握有多诚实。如果模型长期说有八成把握，那它最好真的大约十次对八次，而不是只听起来很自信。',
+  anomaly:'异常检测先学习什么是正常模式，再寻找明显偏离它的对象。它不一定马上知道异常属于哪一类，但能帮助系统尽早发现新故障和未知风险。',
+  bandit:'多臂老虎机一边选择，一边从结果中学习。它既要多使用目前表现最好的选项，也要偶尔探索未知选项，避免过早错过更好的选择。',
+  graph:'图算法关注对象之间怎样连接。把对象看作节点、关系看作边，就能计算依赖顺序、传播路径、最短路线以及网络中的关键节点。',
+  causal:'因果推断要回答的不是两件事是否一起发生，而是采取某个行动会不会真的改变结果。它会特别警惕同时影响行动和结果的混杂因素。',
+  dedupe:'去重会找出完全相同或高度相似的内容，只保留真正有价值的版本。它能减少重复存储和重复处理，也能避免结果列表被相似内容淹没。',
+  sample:'采样用一小部分数据来估计整体，关键是这部分数据必须有代表性。抽取方式如果带有偏见，即使样本很多，也可能得到错误结论。',
+  vote:'集成与投票让多个独立模型分别判断，再合并它们的结果。成员错误不完全相同时，群体判断通常更稳定，但前提是投票规则和权重合理。',
+  validate:'验证器像一道质量关卡，在结果进入下一步前检查格式、范围和业务规则。不变量则是整个过程中始终不能被破坏的条件。',
+  threshold:'阈值把连续的分数变成明确动作。高于某个值自动执行，中间区域交给人工，太低就拒绝回答。它直接控制系统愿意承担多大风险。',
+  arbitrate:'仲裁用于多个来源互相冲突的情况。它不是简单数票，而是按照预先规定的权威、优先级和证据质量，确定最终采用哪个结果。',
+  fallback:'回退与降级是在主要能力失败时，切换到更简单但可靠的替代方案。功能可能变少，但核心服务仍然可用，避免一次故障拖垮整个系统。'
+};
+
 const demoLabels = {
   rules:'点击“检查”运行规则', route:'把问题送到正确专家', fsm:'用事件驱动状态转换', match:'寻找最相似的词', extract:'点亮句中的关键字段', parser:'从文字搭出结构', optimize:'调节目标权重', dp:'逐步复用最佳结果', schedule:'安排任务队列', bayes:'用新证据更新后验', calibrate:'比较承诺与真实命中率', bandit:'探索与利用中持续学习', graph:'按依赖关系拓扑排序', causal:'区分相关、混杂与因果', dedupe:'清理重复卡片', sample:'抽出代表样本', validate:'检查通行证', threshold:'用阈值选择系统动作', arbitrate:'按权威规则解决冲突', fallback:'故障时逐级减少功能'
 };
@@ -178,13 +208,14 @@ function renderChapter(slug){
   const ci=chapters.findIndex(c=>c.slug===slug), c=chapters[ci];
   if(!c){ renderHome(); return; }
   document.documentElement.style.setProperty('--accent',c.accent);
-  const cards=c.topics.map((t,i)=>`<article class="topic-card" style="--accent:${c.accent}">
-    <div class="topic-copy"><span class="topic-number">BLOCK ${String(i+1).padStart(2,'0')}</span><h2>${t.cn}</h2><div class="topic-en">${t.en}</div><div class="topic-use"><span>核心用途</span><strong>${topicUses[t.demo]}</strong></div><div class="topic-metaphor">💡 ${t.metaphor}</div><p class="topic-desc">${t.desc}</p><div class="tag-row">${t.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>
+  const cards=c.topics.map((t,i)=>`<article class="topic-card" data-topic="${t.demo}" style="--accent:${c.accent}">
+    <div class="topic-copy"><span class="topic-number">BLOCK ${String(i+1).padStart(2,'0')}</span><h2>${t.cn}</h2><div class="topic-en">${t.en}</div><div class="topic-use"><span>核心用途</span><strong>${topicUses[t.demo]}</strong></div><div class="topic-narration" data-narration="${t.demo}"><audio preload="none" src="assets/audio/${t.demo}.mp3"></audio><button class="narration-toggle" type="button" data-narration-action="toggle" aria-label="播放${t.cn}语音讲解"><span class="narration-icon" aria-hidden="true">▶</span><span class="narration-copy"><b>播放语音讲解</b><small>约 20 秒 · 微软晓晓语音</small></span></button><div class="narration-progress" aria-hidden="true"><i></i></div><span class="narration-status" aria-live="polite">准备播放</span></div><div class="topic-metaphor">💡 ${t.metaphor}</div><p class="topic-desc">${t.desc}</p><div class="tag-row">${t.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>
     <div class="demo" data-demo="${t.demo}"><span class="demo-title">INTERACTIVE LAB · ${demoLabels[t.demo]||'点击启动实验'}</span><div class="demo-stage"></div><div class="demo-controls"></div><div class="demo-result"></div></div></article>`).join('');
   const prev=chapters[ci-1], next=chapters[ci+1];
   const finalLink=next?`<a class="pager-link" href="${next.slug}.html"><small>下一实验舱 →</small><strong>${next.title}</strong></a>`:`<a class="pager-link quiz-pager" href="quiz.html"><small>完成探索 →</small><strong>开始随机测验</strong></a>`;
-  document.body.innerHTML=shell(slug)+`<main class="page-shell"><section class="chapter-hero"><a class="breadcrumb" href="index.html">← 返回实验室地图</a><h1>${c.icon} ${c.title}<small>${c.en}</small></h1><p class="chapter-intro">${c.intro}</p><div class="chapter-meter">${chapters.map((_,i)=>`<i class="${i<=ci?'on':''}"></i>`).join('')}</div></section><section class="topic-list">${cards}</section><nav class="chapter-pager">${prev?`<a class="pager-link" href="${prev.slug}.html"><small>← 上一实验舱</small><strong>${prev.title}</strong></a>`:'<a class="pager-link" href="index.html"><small>← 返回</small><strong>实验室首页</strong></a>'}${finalLink}</nav></main>${footer()}`;
+  document.body.innerHTML=shell(slug)+`<main class="page-shell"><section class="chapter-hero"><a class="breadcrumb" href="index.html">← 返回实验室地图</a><h1>${c.icon} ${c.title}<small>${c.en}</small></h1><p class="chapter-intro">${c.intro}</p><div class="narration-toolbar"><button class="narration-auto" type="button" data-narration-auto aria-pressed="false"><span aria-hidden="true">🔊</span><span><b>开启自动讲解</b><small>开启后，滚动到主要展示的算法会自动播放</small></span></button><p>浏览器要求先点击一次授权有声播放。自动讲解只在本页生效，且同一时间只播放一项。</p></div><div class="chapter-meter">${chapters.map((_,i)=>`<i class="${i<=ci?'on':''}"></i>`).join('')}</div></section><section class="topic-list">${cards}</section><nav class="chapter-pager">${prev?`<a class="pager-link" href="${prev.slug}.html"><small>← 上一实验舱</small><strong>${prev.title}</strong></a>`:'<a class="pager-link" href="index.html"><small>← 返回</small><strong>实验室首页</strong></a>'}${finalLink}</nav></main>${footer()}`;
   initDemos();
+  initNarration();
 }
 
 function button(text, action, active=false){ return `<button class="demo-btn${active?' active':''}" data-action="${action}">${text}</button>`; }
@@ -312,6 +343,23 @@ function initHome(){
  document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{document.querySelectorAll('.quiz-option').forEach(x=>x.disabled=true);b.classList.add(b.dataset.answer==='true'?'correct':'wrong');if(b.dataset.answer!=='true')document.querySelector('[data-answer=true]').classList.add('correct');document.querySelector('#quiz-result').textContent=b.dataset.answer==='true'?'答对了！聚类会自己发现群组 🎉':'差一点：没有预设标签，所以答案是“聚类”';});
 }
 function initDemos(){document.querySelectorAll('.demo').forEach(setupDemo);const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('visible')),{threshold:.12});document.querySelectorAll('.topic-card').forEach(x=>io.observe(x));}
+function initNarration(){
+ const cards=[...document.querySelectorAll('.topic-card[data-topic]')],autoButton=document.querySelector('[data-narration-auto]');
+ if(!cards.length||!autoButton)return;
+ let current=null,autoEnabled=false,manualPause=false;
+ const elements=card=>({box:card.querySelector('.topic-narration'),audio:card.querySelector('audio'),button:card.querySelector('[data-narration-action="toggle"]'),icon:card.querySelector('.narration-icon'),copy:card.querySelector('.narration-copy b'),progress:card.querySelector('.narration-progress i'),status:card.querySelector('.narration-status')});
+ const reset=card=>{const {box,button,icon,copy,progress,status}=elements(card);box.classList.remove('playing');button.setAttribute('aria-label',`播放${card.querySelector('h2').textContent}语音讲解`);icon.textContent='▶';copy.textContent='播放语音讲解';if(!status.textContent.includes('加载失败'))status.textContent='准备播放';if(progress&&card.querySelector('audio').currentTime===0)progress.style.width='0%';};
+ const pause=card=>{if(!card)return;const {audio}=elements(card);audio.pause();reset(card);};
+ const play=async(card,{restart=false,manual=false}={})=>{if(!card)return false;if(current&&current!==card)pause(current);const {box,audio,button,icon,copy,status}=elements(card);if(restart||audio.ended)audio.currentTime=0;current=card;manualPause=false;box.classList.add('playing');button.setAttribute('aria-label',`暂停${card.querySelector('h2').textContent}语音讲解`);icon.textContent='❚❚';copy.textContent='暂停语音讲解';status.textContent=manual?'正在加载并播放':'正在加载自动讲解';try{await audio.play();status.textContent=manual?'正在播放':'自动讲解中';return true;}catch(error){reset(card);status.textContent='浏览器阻止了播放，请点击播放按钮';return false;}};
+ cards.forEach(card=>{const {box,audio,button,progress,status}=elements(card);button.addEventListener('click',()=>{if(!audio.paused){manualPause=true;pause(card);status.textContent='已暂停';return;}play(card,{manual:true});});audio.addEventListener('timeupdate',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)progress.style.width=`${audio.currentTime/audio.duration*100}%`;});audio.addEventListener('ended',()=>{audio.currentTime=0;reset(card);status.textContent='播放完成';});audio.addEventListener('error',()=>{box.classList.add('error');status.textContent='语音加载失败';button.disabled=true;});});
+ const chooseVisible=()=>cards.map(card=>{const rect=card.getBoundingClientRect(),visible=Math.max(0,Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0)),ratio=visible/Math.min(rect.height,innerHeight),distance=Math.abs((rect.top+rect.bottom)/2-innerHeight/2);return {card,ratio,distance};}).filter(item=>item.ratio>=.48).sort((a,b)=>b.ratio-a.ratio||a.distance-b.distance)[0]?.card;
+ let switchTimer;
+ const scheduleVisible=()=>{if(!autoEnabled)return;clearTimeout(switchTimer);switchTimer=setTimeout(()=>{const card=chooseVisible();if(!card){pause(current);current=null;return;}if(card!==current||elements(card).audio.paused&&!manualPause)play(card,{restart:card!==current});},180);};
+ const observer=new IntersectionObserver(scheduleVisible,{threshold:[0,.35,.5,.65,.8]});cards.forEach(card=>observer.observe(card));
+ autoButton.addEventListener('click',async()=>{autoEnabled=!autoEnabled;autoButton.classList.toggle('active',autoEnabled);autoButton.setAttribute('aria-pressed',String(autoEnabled));autoButton.querySelector('b').textContent=autoEnabled?'自动讲解已开启':'开启自动讲解';autoButton.querySelector('small').textContent=autoEnabled?'滚动页面时会自动切换讲解':'开启后，滚动到主要展示的算法会自动播放';if(autoEnabled){const card=chooseVisible()||cards[0];await play(card,{restart:true});}else{pause(current);current=null;}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(current);});
+ addEventListener('beforeunload',()=>pause(current),{once:true});
+}
 function initGlobal(){
  document.querySelector('.nav-toggle')?.addEventListener('click',()=>document.querySelector('.top-nav').classList.toggle('open'));
  const glow=document.querySelector('.cursor-glow');addEventListener('pointermove',e=>{if(glow){glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';}});

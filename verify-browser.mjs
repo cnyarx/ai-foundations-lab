@@ -162,9 +162,13 @@ async function run() {
         cards: document.querySelectorAll('.topic-card').length,
         uses: [...document.querySelectorAll('.topic-card')].map(card => ({
           topic: card.querySelector('h2')?.textContent,
+          id: card.dataset.topic,
           label: card.querySelector('.topic-use span')?.textContent,
-          text: card.querySelector('.topic-use strong')?.textContent
+          text: card.querySelector('.topic-use strong')?.textContent,
+          audio: card.querySelector('audio')?.getAttribute('src'),
+          narrationControl: !!card.querySelector('[data-narration-action="toggle"]')
         })),
+        autoNarration: !!document.querySelector('[data-narration-auto]'),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         textLength: document.body.innerText.length
       })`);
@@ -172,6 +176,10 @@ async function run() {
       assert(state.textLength > 300, `${page} rendered too little content`);
       assert(state.uses.length === state.cards, `${page} core-use count does not match topic cards`);
       assert(state.uses.every(use => use.label === '核心用途' && use.text?.length >= 10), `${page} contains a missing or invalid core-use statement`);
+      if (state.cards) {
+        assert(state.autoNarration, `${page} is missing the auto narration control`);
+        assert(state.uses.every(use => use.narrationControl && use.audio === `assets/audio/${use.id}.mp3`), `${page} contains an invalid narration control or audio mapping`);
+      }
       report.desktop[page] = state;
     }
 
@@ -201,6 +209,52 @@ async function run() {
     report.screenshots.push('verify-search-graph-result.png');
 
     await navigate(cdp, 'decision.html');
+    const narrationAssets = await evaluate(cdp, `(async () => {
+      const ids = chapters.flatMap(chapter => chapter.topics.map(topic => topic.demo));
+      const results = await Promise.all(ids.map(async id => {
+        const response = await fetch('assets/audio/' + id + '.mp3');
+        return {id, status: response.status, type: response.headers.get('content-type'), bytes: +(response.headers.get('content-length') || 0)};
+      }));
+      return {ids, narrations: Object.keys(topicNarrations), results};
+    })()`);
+    assert(narrationAssets.ids.length === 27 && new Set(narrationAssets.ids).size === 27, 'Narration topic IDs are not 27 unique items');
+    assert(narrationAssets.ids.every(id => narrationAssets.narrations.includes(id)) && narrationAssets.narrations.every(id => narrationAssets.ids.includes(id)), 'Narration scripts do not match all topic IDs');
+    assert(narrationAssets.results.every(item => item.status === 200 && item.bytes > 1000), `Narration asset failed: ${JSON.stringify(narrationAssets.results.filter(item => item.status !== 200 || item.bytes <= 1000))}`);
+    const audioInteraction = await evaluate(cdp, `(async () => {
+      const cards = [...document.querySelectorAll('.topic-card')];
+      const first = cards[0], second = cards[1];
+      first.scrollIntoView({block:'center'});
+      first.querySelector('[data-narration-action="toggle"]').click();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const firstPlaying = !first.querySelector('audio').paused && first.querySelector('.topic-narration').classList.contains('playing');
+      second.querySelector('[data-narration-action="toggle"]').click();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const result = {
+        firstPlaying,
+        firstPausedAfterSecond: first.querySelector('audio').paused,
+        secondPlaying: !second.querySelector('audio').paused,
+        secondState: second.querySelector('.topic-narration').classList.contains('playing')
+      };
+      second.querySelector('[data-narration-action="toggle"]').click();
+      return result;
+    })()`);
+    assert(audioInteraction.firstPlaying, 'Manual narration did not start');
+    assert(audioInteraction.firstPausedAfterSecond && audioInteraction.secondPlaying && audioInteraction.secondState, 'Narration playback was not mutually exclusive');
+    const autoNarration = await evaluate(cdp, `(async () => {
+      const button = document.querySelector('[data-narration-auto]');
+      const first = document.querySelector('.topic-card');
+      first.scrollIntoView({block:'center'});
+      button.click();
+      await new Promise(resolve => setTimeout(resolve, 400));
+      const enabled = button.getAttribute('aria-pressed') === 'true';
+      const playing = !first.querySelector('audio').paused;
+      button.click();
+      await new Promise(resolve => setTimeout(resolve, 120));
+      return {enabled, playing, pausedAfterDisable: first.querySelector('audio').paused};
+    })()`);
+    assert(autoNarration.enabled && autoNarration.playing && autoNarration.pausedAfterDisable, 'Auto narration enable/disable failed');
+    report.narration = {assetCount: narrationAssets.results.length, audioInteraction, autoNarration};
+
     const fsmUse = await evaluate(cdp, `document.querySelector('.demo[data-demo="fsm"]').closest('.topic-card').querySelector('.topic-use strong').textContent`);
     assert(fsmUse === '根据当前状态和发生的事件，决定下一步允许做什么。', `Unexpected FSM core use: ${fsmUse}`);
     await click(cdp, 'fsm', 'fsm-push');
